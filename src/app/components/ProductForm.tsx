@@ -1,5 +1,5 @@
 import ImageField from "@/app/components/ImageField";
-import type { Category, Product } from "@/lib/products";
+import { MAX_PRODUCT_IMAGES, type Category, type Product } from "@/lib/products";
 
 type ProductFormProps = {
   product?: Product;
@@ -28,7 +28,7 @@ export default function ProductForm({ product, categories, action }: ProductForm
           <span>Price (₹)</span>
           <input name="price" type="number" min="1" step="1" defaultValue={product?.price} required />
         </label>
-        <ImageField currentUrl={product?.imageUrl} />
+        <ImageField currentImages={product?.images} max={MAX_PRODUCT_IMAGES} />
         <label className="full-width">
           <span>Description</span>
           <textarea name="description" rows={5} defaultValue={product?.description} required maxLength={500} />

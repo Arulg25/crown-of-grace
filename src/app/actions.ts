@@ -9,7 +9,11 @@ import {
   createProduct,
   isCategory,
   deleteProduct,
+  deleteProducts,
+  getProductImages,
+  MAX_PRODUCT_IMAGES,
   PRODUCTS_TAG,
+  setFeatured,
   type Category,
   updateProduct,
   uploadProductImage,
@@ -24,17 +28,23 @@ async function requireAdmin() {
   }
 }
 
-// Checks the form and returns the product fields plus the chosen image, if any.
-// The image is uploaded by the caller only after this passes, so a rejected
-// form leaves no stray file in Blob.
-async function parseProduct(formData: FormData) {
+// Checks the form and returns the product fields, the existing images to keep
+// (only ones the product already has) and the new image files. New files are
+// uploaded by the caller only after this passes, so a rejected form leaves no
+// stray file in Blob.
+async function parseProduct(formData: FormData, currentImages: string[] = []) {
   const name = String(formData.get("name") ?? "").trim();
   const category = String(formData.get("category") ?? "") as Category;
   const description = String(formData.get("description") ?? "").trim();
   const price = Number(formData.get("price"));
   const isFeatured = formData.get("isFeatured") === "on";
-  const file = formData.get("imageFile");
-  const image = file instanceof File && file.size > 0 ? file : null;
+  const keep = formData
+    .getAll("keepImages")
+    .map(String)
+    .filter((url, index, all) => currentImages.includes(url) && all.indexOf(url) === index);
+  const files = formData
+    .getAll("imageFiles")
+    .filter((file): file is File => file instanceof File && file.size > 0);
 
   if (
     !name ||
@@ -45,14 +55,20 @@ async function parseProduct(formData: FormData) {
   ) {
     throw new Error("Please complete every product field with valid values.");
   }
-  if (image && !image.type.startsWith("image/")) {
-    throw new Error("Please upload an image file.");
+  if (files.some((file) => !file.type.startsWith("image/"))) {
+    throw new Error("Please upload image files only.");
   }
-  if (image && image.size > MAX_IMAGE_BYTES) {
-    throw new Error("Image must be smaller than 4 MB.");
+  if (files.some((file) => file.size > MAX_IMAGE_BYTES)) {
+    throw new Error("Each image must be smaller than 4 MB.");
+  }
+  if (keep.length + files.length === 0) {
+    throw new Error("Please add at least one product image.");
+  }
+  if (keep.length + files.length > MAX_PRODUCT_IMAGES) {
+    throw new Error(`A product can have up to ${MAX_PRODUCT_IMAGES} images.`);
   }
 
-  return { fields: { name, category, description, price, isFeatured }, image };
+  return { fields: { name, category, description, price, isFeatured }, keep, files };
 }
 
 function revalidateStore() {
@@ -61,9 +77,9 @@ function revalidateStore() {
 
 export async function createProductAction(formData: FormData) {
   await requireAdmin();
-  const { fields, image } = await parseProduct(formData);
-  if (!image) throw new Error("Please choose a product image.");
-  await createProduct({ ...fields, imageUrl: await uploadProductImage(image) });
+  const { fields, files } = await parseProduct(formData);
+  const images = await Promise.all(files.map(uploadProductImage));
+  await createProduct({ ...fields, images });
   revalidateStore();
   redirect("/admin?status=added");
 }
@@ -75,11 +91,35 @@ export async function updateProductAction(formData: FormData) {
     throw new Error("Invalid product id.");
   }
 
-  // Without a new image the product keeps the one it has.
-  const { fields, image } = await parseProduct(formData);
-  await updateProduct(id, image ? { ...fields, imageUrl: await uploadProductImage(image) } : fields);
+  // Kept images stay in their order; new ones are added after them.
+  const { fields, keep, files } = await parseProduct(formData, await getProductImages(id));
+  const added = await Promise.all(files.map(uploadProductImage));
+  await updateProduct(id, { ...fields, images: [...keep, ...added] });
   revalidateStore();
   redirect("/admin?status=updated");
+}
+
+export type BulkState = { error?: string; done?: string };
+
+// Runs one action on every product ticked in the admin table.
+export async function bulkProductAction(_prev: BulkState, formData: FormData): Promise<BulkState> {
+  await requireAdmin();
+  const ids = [...new Set(formData.getAll("ids").map(Number).filter(Number.isInteger))];
+  const operation = String(formData.get("operation"));
+  if (ids.length === 0) return { error: "Select at least one product." };
+
+  const count = `${ids.length} product${ids.length === 1 ? "" : "s"}`;
+  try {
+    if (operation === "delete") await deleteProducts(ids);
+    else if (operation === "feature") await setFeatured(ids, true);
+    else if (operation === "unfeature") await setFeatured(ids, false);
+    else return { error: "Unknown action." };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Could not update the products." };
+  }
+  revalidateStore();
+  const verb = operation === "delete" ? "deleted" : operation === "feature" ? "marked as featured" : "removed from featured";
+  return { done: `${count} ${verb}.` };
 }
 
 export async function deleteProductAction(formData: FormData) {

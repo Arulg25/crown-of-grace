@@ -16,18 +16,25 @@ export type Product = {
   category: Category;
   description: string;
   price: number;
+  /** Cover image: always images[0]. Kept for pages and carts that show one image. */
   imageUrl: string;
+  /** Every image of the product, cover first, up to MAX_PRODUCT_IMAGES. */
+  images: string[];
   isFeatured: boolean;
   isActive: boolean;
+  /** When the product was added (ISO time). Missing on products saved before dates were kept. */
+  createdAt?: string;
 };
 
-export type ProductInput = Omit<Product, "id" | "isActive">;
+export const MAX_PRODUCT_IMAGES = 10;
+
+export type ProductInput = Omit<Product, "id" | "isActive" | "imageUrl" | "createdAt">;
 
 const DEFAULT_CATEGORIES: Category[] = ["Chains", "Earrings", "Bangles"];
 const CATEGORIES_FOLDER = "data/categories/";
 export const MAX_CATEGORY_LENGTH = 30;
 
-const initialProducts: Product[] = [
+const initialProducts: Product[] = ([
   {
     id: 1,
     name: "Rose Gold Bridal Chain",
@@ -100,7 +107,13 @@ const initialProducts: Product[] = [
     isFeatured: false,
     isActive: true,
   },
-];
+] as Omit<Product, "images">[]).map(withImages);
+
+// Older saved products have only imageUrl; newer ones have images.
+function withImages(product: Omit<Product, "images"> & { images?: string[] }): Product {
+  const images = product.images?.length ? product.images : [product.imageUrl];
+  return { ...product, images, imageUrl: images[0] };
+}
 
 // Products are stored as JSON in Vercel Blob (or local files during local
 // development; see blob-store.ts). On Vercel without a Blob store the starter
@@ -116,9 +129,11 @@ async function loadProducts(): Promise<Product[]> {
   const saved = await readLatest(PRODUCTS_FOLDER);
   if (!saved) return initialProducts;
   return (JSON.parse(saved) as Product[]).map((product) =>
-    product.category === LEGACY_EARRINGS
-      ? { ...product, category: "Earrings", name: product.name.replace(/\bKamalan\b/g, "Earrings"), description: product.description.replace(/\bKamalan\b/g, "earrings") }
-      : product,
+    withImages(
+      product.category === LEGACY_EARRINGS
+        ? { ...product, category: "Earrings", name: product.name.replace(/\bKamalan\b/g, "Earrings"), description: product.description.replace(/\bKamalan\b/g, "earrings") }
+        : product,
+    ),
   );
 }
 
@@ -196,38 +211,53 @@ export async function createProduct(input: ProductInput): Promise<Product> {
   const products = await loadProducts();
   const product: Product = {
     ...input,
+    imageUrl: input.images[0],
     id: products.reduce((max, item) => Math.max(max, item.id), 0) + 1,
     isActive: true,
+    createdAt: new Date().toISOString(),
   };
   await writeAllProducts([...products, product]);
   return product;
 }
 
-export async function updateProduct(
-  id: number,
-  input: Omit<ProductInput, "imageUrl"> & { imageUrl?: string },
-): Promise<Product> {
+/** The product's current images, to check which ones an edit form may keep. */
+export async function getProductImages(id: number): Promise<string[]> {
+  return (await loadProducts()).find((product) => product.id === id)?.images ?? [];
+}
+
+async function deleteStoredImages(urls: string[]) {
+  await Promise.all(urls.filter(isStoredFile).map((url) => deleteFile(url).catch(() => {})));
+}
+
+export async function updateProduct(id: number, input: ProductInput): Promise<Product> {
   const products = await loadProducts();
   const existing = products.find((product) => product.id === id);
   if (!existing) {
     throw new Error("Product not found.");
   }
 
-  const updated = { ...existing, ...input, imageUrl: input.imageUrl ?? existing.imageUrl };
+  const updated: Product = { ...existing, ...input, imageUrl: input.images[0] };
   await writeAllProducts(products.map((product) => (product.id === id ? updated : product)));
-  if (existing.imageUrl !== updated.imageUrl && isStoredFile(existing.imageUrl)) {
-    await deleteFile(existing.imageUrl).catch(() => {});
-  }
+  await deleteStoredImages(existing.images.filter((url) => !updated.images.includes(url)));
   return updated;
 }
 
 export async function deleteProduct(id: number): Promise<void> {
+  await deleteProducts([id]);
+}
+
+export async function deleteProducts(ids: number[]): Promise<void> {
   const products = await loadProducts();
-  const target = products.find((product) => product.id === id);
+  const targets = products.filter((product) => ids.includes(product.id) && product.isActive);
   await writeAllProducts(
-    products.map((product) => (product.id === id ? { ...product, isActive: false } : product)),
+    products.map((product) => (ids.includes(product.id) ? { ...product, isActive: false } : product)),
   );
-  if (target && isStoredFile(target.imageUrl)) {
-    await deleteFile(target.imageUrl).catch(() => {});
-  }
+  await deleteStoredImages(targets.flatMap((product) => product.images));
+}
+
+export async function setFeatured(ids: number[], isFeatured: boolean): Promise<void> {
+  const products = await loadProducts();
+  await writeAllProducts(
+    products.map((product) => (ids.includes(product.id) ? { ...product, isFeatured } : product)),
+  );
 }

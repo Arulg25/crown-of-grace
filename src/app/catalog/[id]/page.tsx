@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import ProductGallery from "@/app/components/ProductGallery";
 import { notFound } from "next/navigation";
 import AddToBag from "@/app/components/AddToBag";
 import { getProduct } from "@/lib/products";
@@ -17,9 +17,7 @@ export default async function ProductDetails({
 
   return (
     <section className="detail-section">
-      <div className="detail-image">
-        <Image src={product.imageUrl} alt={product.name} fill sizes="50vw" priority />
-      </div>
+      <ProductGallery images={product.images} name={product.name} />
       <div className="detail-copy">
         <span className="eyebrow">{product.category}</span>
         <h1>{product.name}</h1>

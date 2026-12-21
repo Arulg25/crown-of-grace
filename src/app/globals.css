@@ -150,8 +150,61 @@ button, input, select, textarea { font: inherit; }
 .filter-bar a.active, .filter-bar a:hover { color: #fff; background: var(--burgundy); }
 
 .detail-section { display: grid; grid-template-columns: 1fr 1fr; min-height: 650px; }
-.detail-image { position: relative; background: var(--blush-light); }
+.gallery { display: flex; flex-direction: column; min-width: 0; }
+.detail-image { position: relative; flex: 1; min-height: 520px; overflow: hidden; background: var(--blush-light); }
 .detail-image img { object-fit: cover; }
+.gallery-main { animation: gallery-in .45s ease; }
+@keyframes gallery-in { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: none; } }
+.gallery-arrow { position: absolute; top: 50%; z-index: 2; width: 42px; height: 42px; border: 1px solid rgba(255,255,255,.6); border-radius: 50%; color: var(--burgundy-dark); background: rgba(255,255,255,.85); font: 26px/1 Georgia, serif; cursor: pointer; transform: translateY(-50%); transition: transform .2s, background .2s; }
+.gallery-arrow:hover { background: #fff; transform: translateY(-50%) scale(1.08); }
+.gallery-prev { left: 14px; }
+.gallery-next { right: 14px; }
+.gallery-count { position: absolute; right: 14px; bottom: 14px; z-index: 2; padding: 4px 10px; border-radius: 999px; color: #fff; background: rgba(40,10,18,.55); font-size: 12px; font-weight: 700; }
+.gallery-thumbs { display: flex; gap: 8px; padding: 10px; overflow-x: auto; background: #fff; }
+.gallery-thumbs button { flex: none; width: 64px; height: 64px; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: none; cursor: pointer; opacity: .65; transition: opacity .2s, border-color .2s; }
+.gallery-thumbs button.active, .gallery-thumbs button:hover { border-color: var(--gold); opacity: 1; }
+.gallery-thumbs img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Product photo manager in the admin form */
+.image-field { display: grid; gap: 10px; }
+.image-field-label { font-size: 13px; font-weight: 700; }
+.image-field-label small { margin-left: 6px; color: var(--muted); font-weight: 600; }
+.image-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.image-grid li { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; box-shadow: 0 3px 10px rgba(81,21,38,.12); animation: gallery-in .3s ease; }
+.image-grid img { width: 100%; height: 100%; object-fit: cover; }
+.image-cover, .image-new { position: absolute; left: 6px; bottom: 6px; padding: 2px 8px; border-radius: 999px; color: #fff; background: var(--burgundy); font-size: 10px; font-weight: 700; letter-spacing: .5px; }
+.image-new { left: auto; right: 6px; background: var(--gold); }
+.image-cover + .image-new { right: 6px; }
+.image-remove { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; color: #fff; background: rgba(40,10,18,.7); font-size: 17px; line-height: 1; cursor: pointer; transition: background .2s, transform .2s; }
+.image-remove:hover { background: #a72f3d; transform: scale(1.1); }
+.image-drop { position: relative; display: grid; gap: 4px; place-items: center; padding: 22px; border: 2px dashed rgba(125,38,56,.25); border-radius: 12px; background: rgba(255,255,255,.6); color: var(--burgundy); text-align: center; cursor: pointer; transition: border-color .2s, background .2s; }
+.image-drop:hover { border-color: var(--gold); background: #fff; }
+.image-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.image-drop small, .image-message { color: var(--muted); font-size: 12px; }
+
+/* Admin table toolbar and bulk actions */
+.table-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.table-toolbar select, .toolbar-search { min-height: 44px; padding: 0 14px; border: 1px solid rgba(125,38,56,.2); border-radius: 999px; background: #fff; color: var(--burgundy-dark); font: inherit; font-size: 13px; }
+.toolbar-search { display: flex; flex: 1 1 220px; align-items: center; gap: 8px; color: var(--muted); }
+.toolbar-search input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: none; font: inherit; }
+.toolbar-search:focus-within, .table-toolbar select:focus { border-color: var(--gold); outline: 0; box-shadow: 0 0 0 3px rgba(201,160,90,.18); }
+.toolbar-clear { padding: 6px 4px; border: 0; background: none; color: var(--burgundy); font-size: 12px; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.bulk-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; max-height: 0; margin-bottom: 0; padding: 0 16px; overflow: hidden; border-radius: 14px; color: #fff; background: linear-gradient(135deg, #9a3348, var(--burgundy-dark)); opacity: 0; transition: max-height .35s, opacity .3s, padding .35s, margin .35s; }
+.bulk-bar.open { max-height: 200px; margin-bottom: 12px; padding: 12px 16px; opacity: 1; }
+.bulk-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bulk-actions .button { min-height: 38px; padding: 8px 16px; }
+.bulk-actions .button-ghost { color: var(--burgundy-dark); }
+.bulk-actions .toolbar-clear { color: #fff; }
+.bulk-message { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; color: #1f6b3a; background: #e8f5ec; font-size: 13px; font-weight: 600; }
+.bulk-message.error { color: #a72f3d; background: #fbe9eb; }
+.table-count { margin: 0 0 8px; color: var(--muted); font-size: 12px; }
+.admin-table .table-check { width: 36px; text-align: center; }
+.admin-table .table-check input { width: 17px; height: 17px; accent-color: var(--burgundy); cursor: pointer; }
+.admin-table tr.is-selected td { background: #fbf1ec; }
+.admin-table .table-date { color: var(--muted); white-space: nowrap; }
+.admin-table .table-empty { padding: 40px; color: var(--muted); text-align: center; }
+.table-image-cell a { position: relative; display: inline-block; }
+.table-photo-count { position: absolute; right: -6px; top: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; color: #fff; background: var(--gold); font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; }
 .detail-copy { display: flex; flex-direction: column; justify-content: center; padding: 70px 9vw; }
 .detail-copy h1 { margin: 0; color: var(--burgundy-dark); font: 700 clamp(50px,6vw,78px)/.95 Georgia,serif; }
 .detail-copy > p { color: var(--muted); line-height: 1.8; }
@@ -285,10 +338,13 @@ button, input, select, textarea { font: inherit; }
      column pinned on the left and the ⋮ actions pinned on the right. */
   .admin-table { min-width: 760px; }
   .admin-table th, .admin-table td { padding: 10px 12px; font-size: 12px; }
-  .admin-table .table-sno { position: sticky; left: 0; z-index: 1; width: 44px; min-width: 44px; max-width: 44px; padding-left: 6px; padding-right: 6px; background: #fff; }
-  .admin-table th.table-sno { background: #faf6f2; }
-  .admin-table th:nth-child(2), .admin-table td.table-image-cell { position: sticky; left: 44px; z-index: 1; background: #fff; box-shadow: 4px 0 8px -6px rgba(81,21,38,.25); }
-  .admin-table th:nth-child(2) { background: #faf6f2; }
+  .admin-table .table-check { position: sticky; left: 0; z-index: 1; width: 34px; min-width: 34px; max-width: 34px; padding-left: 6px; padding-right: 4px; background: #fff; }
+  .admin-table .table-sno { position: sticky; left: 34px; z-index: 1; width: 36px; min-width: 36px; max-width: 36px; padding-left: 4px; padding-right: 4px; background: #fff; }
+  .admin-table th.table-sno, .admin-table th.table-check { background: #faf6f2; }
+  .admin-table th:nth-child(3), .admin-table td.table-image-cell { position: sticky; left: 70px; z-index: 1; background: #fff; box-shadow: 4px 0 8px -6px rgba(81,21,38,.25); }
+  .admin-table th:nth-child(3) { background: #faf6f2; }
+  .table-toolbar select { flex: 1 1 140px; }
+  .detail-image { min-height: 0; }
   .admin-table th:last-child, .admin-table td.table-actions-cell { position: sticky; right: 0; z-index: 1; background: #fff; box-shadow: -4px 0 8px -6px rgba(81,21,38,.25); }
   .admin-table th:last-child { background: #faf6f2; }
   .admin-table .table-name { min-width: 130px; }
