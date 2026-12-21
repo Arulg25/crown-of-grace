@@ -157,6 +157,8 @@ button, input, select, textarea { font: inherit; }
 .form-grid input, .form-grid select, .form-grid textarea { width: 100%; padding: 12px; border: 1px solid #ddd; background: #fff; outline: none; }
 .form-grid input:focus, .form-grid select:focus, .form-grid textarea:focus { border-color: var(--burgundy); }
 .form-grid label small { color: var(--muted); font-size: 12px; }
+.image-preview { display: flex; align-items: center; gap: 12px; }
+.image-preview img { width: 110px; height: 110px; object-fit: cover; border-radius: 8px; box-shadow: 0 3px 10px rgba(81,21,38,.12); }
 .admin-heading-actions { display: flex; gap: 12px; align-items: center; }
 .admin-icon { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid rgba(125,38,56,.25); border-radius: 50%; color: var(--burgundy); }
 .admin-icon:hover { background: var(--burgundy); color: #fff; }

@@ -1,3 +1,4 @@
+import ImageField from "@/app/components/ImageField";
 import type { Category, Product } from "@/lib/products";
 
 type ProductFormProps = {
@@ -27,13 +28,7 @@ export default function ProductForm({ product, categories, action }: ProductForm
           <span>Price (₹)</span>
           <input name="price" type="number" min="1" step="1" defaultValue={product?.price} required />
         </label>
-        <label>
-          <span>Upload image</span>
-          <input name="imageFile" type="file" accept="image/*" required={!product} />
-          <small>
-            {product ? "Leave empty to keep the current image." : "JPG, PNG or WebP, up to 4 MB."}
-          </small>
-        </label>
+        <ImageField currentUrl={product?.imageUrl} />
         <label className="full-width">
           <span>Description</span>
           <textarea name="description" rows={5} defaultValue={product?.description} required maxLength={500} />
