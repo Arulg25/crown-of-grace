@@ -747,3 +747,10 @@ h1, h2, h3, .brand-name { letter-spacing: -.01em; }
 .catalog-section { padding-top: 22px; }
 .pdp-related { padding-top: 20px; }
 @media (min-width: 901px) { .pdp-grid { grid-template-columns: minmax(0, 500px) minmax(0, 1fr); gap: 52px; } }
+
+/* Checkout */
+.checkout-total { display: flex; justify-content: space-between; align-items: center; margin: 22px 0 14px; padding: 14px 18px; border: 1px solid rgba(47,128,201,.12); border-radius: 14px; background: #f7fbff; color: var(--muted); font-size: 14px; }
+.checkout-total strong { color: var(--burgundy-dark); font-size: 18px; }
+.checkout-submit { width: 100%; min-height: 52px; font-size: 14px; }
+.checkout-note { display: block; margin-top: 10px; color: var(--muted); font-size: 12px; text-align: center; }
+.confirm-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }

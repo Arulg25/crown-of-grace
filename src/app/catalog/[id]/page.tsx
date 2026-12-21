@@ -4,10 +4,9 @@ import AddToBag from "@/app/components/AddToBag";
 import ProductCard from "@/app/components/ProductCard";
 import ProductGallery from "@/app/components/ProductGallery";
 import { getProduct, getProducts } from "@/lib/products";
+import { whatsappLink } from "@/lib/shop";
 
 export const instant = false;
-
-const WHATSAPP = "917358670337";
 
 const PROMISES = [
   { icon: "✦", title: "Premium finish", text: "Polished to shine" },
@@ -24,7 +23,7 @@ export default async function ProductDetails({ params }: { params: Promise<{ id:
     .filter((item) => item.category === product.category && item.id !== product.id)
     .slice(0, 3);
   const categoryHref = `/catalog?category=${encodeURIComponent(product.category)}`;
-  const whatsappText = encodeURIComponent(
+  const whatsappUrl = whatsappLink(
     `Hi Crown of Grace! I'd like to order "${product.name}" (₹${product.price.toLocaleString("en-IN")}).`,
   );
 
@@ -66,7 +65,7 @@ export default async function ProductDetails({ params }: { params: Promise<{ id:
               <AddToBag product={product} className="button button-primary pdp-add" />
               <a
                 className="button pdp-whatsapp"
-                href={`https://wa.me/${WHATSAPP}?text=${whatsappText}`}
+                href={whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
               >
