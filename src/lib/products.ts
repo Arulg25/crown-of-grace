@@ -28,6 +28,13 @@ export type Product = {
 
 export const MAX_PRODUCT_IMAGES = 10;
 
+// Two starter photos were removed from Unsplash; saved copies of them are
+// swapped for working photos when read.
+const REPLACED_PHOTOS: Record<string, string> = {
+  "https://images.unsplash.com/photo-1599459183200-59c7687f70b4?auto=format&fit=crop&w=900&q=85": "https://images.unsplash.com/photo-1630019852942-f89202989a59?auto=format&fit=crop&w=900&q=85",
+  "https://images.unsplash.com/photo-1603561596112-db1d8d2d7b29?auto=format&fit=crop&w=900&q=85": "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=900&q=85",
+};
+
 export type ProductInput = Omit<Product, "id" | "isActive" | "imageUrl" | "createdAt">;
 
 const DEFAULT_CATEGORIES: Category[] = ["Chains", "Earrings", "Bangles"];
@@ -91,7 +98,7 @@ const initialProducts: Product[] = ([
       "A romantic pair of heart-shaped earrings with ruby accents and fine pearl detailing.",
     price: 1599,
     imageUrl:
-      "https://images.unsplash.com/photo-1599459183200-59c7687f70b4?auto=format&fit=crop&w=900&q=85",
+      "https://images.unsplash.com/photo-1630019852942-f89202989a59?auto=format&fit=crop&w=900&q=85",
     isFeatured: false,
     isActive: true,
   },
@@ -103,7 +110,7 @@ const initialProducts: Product[] = ([
       "A clean pearl-line bangle designed for parties, weddings and gifting.",
     price: 1199,
     imageUrl:
-      "https://images.unsplash.com/photo-1603561596112-db1d8d2d7b29?auto=format&fit=crop&w=900&q=85",
+      "https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=900&q=85",
     isFeatured: false,
     isActive: true,
   },
@@ -111,7 +118,7 @@ const initialProducts: Product[] = ([
 
 // Older saved products have only imageUrl; newer ones have images.
 function withImages(product: Omit<Product, "images"> & { images?: string[] }): Product {
-  const images = product.images?.length ? product.images : [product.imageUrl];
+  const images = (product.images?.length ? product.images : [product.imageUrl]).map((url) => REPLACED_PHOTOS[url] ?? url);
   return { ...product, images, imageUrl: images[0] };
 }
 
