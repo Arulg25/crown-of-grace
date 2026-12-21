@@ -20,6 +20,10 @@ export default function Header() {
           height={66}
           priority
         />
+        <span className="brand-text">
+          <span className="brand-name">Crown of Grace</span>
+          <span className="brand-tagline">Hair Clips &amp; Accessories</span>
+        </span>
       </Link>
       <button
         className="nav-toggle"

@@ -20,6 +20,9 @@ button, input, select, textarea { font: inherit; }
 .site-header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: 14px 5vw; background: rgba(255,250,244,.96); border-bottom: 1px solid rgba(125,38,56,.09); backdrop-filter: blur(12px); }
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand-logo { width: 66px; height: 66px; border-radius: 50%; object-fit: cover; box-shadow: 0 5px 18px rgba(81,21,38,.13); }
+.brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+.brand-name { font-family: Georgia, "Times New Roman", serif; font-size: 1.5rem; font-weight: 600; color: var(--burgundy); letter-spacing: .02em; }
+.brand-tagline { font-size: .68rem; text-transform: uppercase; letter-spacing: .16em; color: #8a5a66; margin-top: 3px; }
 .main-nav { display: flex; align-items: center; gap: 26px; font-size: 13px; font-weight: 600; }
 .main-nav a:hover { color: var(--burgundy); }
 .cart-link { display: flex; align-items: center; gap: 7px; }
