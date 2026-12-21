@@ -31,12 +31,20 @@ export default async function ProductDetails({ params }: { params: Promise<{ id:
   return (
     <>
       <section className="pdp">
+        <div className="pdp-topbar">
+        <Link className="pdp-back" href={categoryHref}>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M19 12H5" /><path d="m12 19-7-7 7-7" />
+          </svg>
+          Back
+        </Link>
         <nav className="breadcrumb pdp-breadcrumb" aria-label="Breadcrumb">
           <Link href="/">Home</Link><span aria-hidden="true">/</span>
           <Link href="/catalog">Shop</Link><span aria-hidden="true">/</span>
           <Link href={categoryHref}>{product.category}</Link><span aria-hidden="true">/</span>
           <span>{product.name}</span>
         </nav>
+        </div>
 
         <div className="pdp-grid">
           <div className="pdp-media">
@@ -95,10 +103,7 @@ export default async function ProductDetails({ params }: { params: Promise<{ id:
                 <li>Store in a soft pouch to protect the shine.</li>
                 <li>Message us on WhatsApp for delivery details.</li>
               </ul>
-            </details>
-
-            <Link className="back-link" href={categoryHref}>← Back to {product.category}</Link>
-          </div>
+            </details>          </div>
         </div>
       </section>
 
