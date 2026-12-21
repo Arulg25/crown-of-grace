@@ -5,8 +5,9 @@ import { updateTag } from "next/cache";
 import { cookies } from "next/headers";
 import { isValidSessionToken, SESSION_COOKIE } from "@/lib/auth";
 import {
-  CATEGORIES,
+  addCategory,
   createProduct,
+  isCategory,
   deleteProduct,
   PRODUCTS_TAG,
   type Category,
@@ -26,7 +27,7 @@ async function requireAdmin() {
 // Checks the form and returns the product fields plus the chosen image, if any.
 // The image is uploaded by the caller only after this passes, so a rejected
 // form leaves no stray file in Blob.
-function parseProduct(formData: FormData) {
+async function parseProduct(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
   const category = String(formData.get("category") ?? "") as Category;
   const description = String(formData.get("description") ?? "").trim();
@@ -37,7 +38,7 @@ function parseProduct(formData: FormData) {
 
   if (
     !name ||
-    !CATEGORIES.includes(category) ||
+    !(await isCategory(category)) ||
     !description ||
     !Number.isFinite(price) ||
     price <= 0
@@ -60,11 +61,11 @@ function revalidateStore() {
 
 export async function createProductAction(formData: FormData) {
   await requireAdmin();
-  const { fields, image } = parseProduct(formData);
+  const { fields, image } = await parseProduct(formData);
   if (!image) throw new Error("Please choose a product image.");
   await createProduct({ ...fields, imageUrl: await uploadProductImage(image) });
   revalidateStore();
-  redirect("/admin");
+  redirect("/admin?status=added");
 }
 
 export async function updateProductAction(formData: FormData) {
@@ -75,10 +76,10 @@ export async function updateProductAction(formData: FormData) {
   }
 
   // Without a new image the product keeps the one it has.
-  const { fields, image } = parseProduct(formData);
+  const { fields, image } = await parseProduct(formData);
   await updateProduct(id, image ? { ...fields, imageUrl: await uploadProductImage(image) } : fields);
   revalidateStore();
-  redirect("/admin");
+  redirect("/admin?status=updated");
 }
 
 export async function deleteProductAction(formData: FormData) {
@@ -90,5 +91,22 @@ export async function deleteProductAction(formData: FormData) {
 
   await deleteProduct(id);
   revalidateStore();
-  redirect("/admin");
+  redirect("/admin?status=deleted");
+}
+
+export type CategoryState = { error?: string; added?: string };
+
+export async function addCategoryAction(
+  _prev: CategoryState,
+  formData: FormData,
+): Promise<CategoryState> {
+  await requireAdmin();
+  const name = String(formData.get("name") ?? "").trim().replace(/\s+/g, " ");
+  try {
+    await addCategory(name);
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Could not add the category." };
+  }
+  revalidateStore();
+  return { added: name };
 }

@@ -1,11 +1,12 @@
-import { CATEGORIES, type Product } from "@/lib/products";
+import type { Category, Product } from "@/lib/products";
 
 type ProductFormProps = {
   product?: Product;
+  categories: Category[];
   action: (formData: FormData) => Promise<void>;
 };
 
-export default function ProductForm({ product, action }: ProductFormProps) {
+export default function ProductForm({ product, categories, action }: ProductFormProps) {
   return (
     <form action={action} className="product-form">
       {product && <input type="hidden" name="id" value={product.id} />}
@@ -16,8 +17,8 @@ export default function ProductForm({ product, action }: ProductFormProps) {
         </label>
         <label>
           <span>Category</span>
-          <select name="category" defaultValue={product?.category ?? "Chains"} required>
-            {CATEGORIES.map((category) => (
+          <select name="category" defaultValue={product?.category ?? categories[0]} required>
+            {categories.map((category) => (
               <option key={category} value={category}>{category}</option>
             ))}
           </select>

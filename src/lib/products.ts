@@ -7,7 +7,7 @@ import {
   uploadPublicFile,
 } from "@/lib/blob-store";
 
-export type Category ="Chains" | "Kamalan" | "Bangles";
+export type Category = string;
 
 export type Product = {
   id: number;
@@ -22,7 +22,9 @@ export type Product = {
 
 export type ProductInput = Omit<Product, "id" | "isActive">;
 
-export const CATEGORIES: Category[] = ["Chains", "Kamalan", "Bangles"];
+const DEFAULT_CATEGORIES: Category[] = ["Chains", "Kamalan", "Bangles"];
+const CATEGORIES_FOLDER = "data/categories/";
+export const MAX_CATEGORY_LENGTH = 30;
 
 const initialProducts: Product[] = [
   {
@@ -136,6 +138,40 @@ async function writeAllProducts(products: Product[]) {
 export async function uploadProductImage(file: File): Promise<string> {
   if (!hasBlobStore()) throw new Error(NOT_CONNECTED);
   return uploadPublicFile(`products/${file.name}`, file);
+}
+
+// Categories live next to products in Blob and share PRODUCTS_TAG for refreshes.
+async function loadCategories(): Promise<Category[]> {
+  if (!hasBlobStore()) return DEFAULT_CATEGORIES;
+  const saved = await readLatest(CATEGORIES_FOLDER);
+  return saved ? (JSON.parse(saved) as Category[]) : DEFAULT_CATEGORIES;
+}
+
+export async function getCategories(): Promise<Category[]> {
+  "use cache";
+  cacheTag(PRODUCTS_TAG);
+  cacheLife("max");
+  return loadCategories();
+}
+
+export async function isCategory(name: string) {
+  return (await loadCategories()).includes(name);
+}
+
+export async function addCategory(input: string): Promise<void> {
+  const name = input.trim().replace(/\s+/g, " ");
+  if (!name || name.length > MAX_CATEGORY_LENGTH) {
+    throw new Error(`Category name must be 1–${MAX_CATEGORY_LENGTH} characters.`);
+  }
+  if (!hasBlobStore()) throw new Error(NOT_CONNECTED);
+  const categories = await loadCategories();
+  if (categories.some((existing) => existing.toLowerCase() === name.toLowerCase())) {
+    throw new Error(`"${name}" is already a category.`);
+  }
+  await saveNewVersion(CATEGORIES_FOLDER, JSON.stringify([...categories, name]), {
+    contentType: "application/json",
+    keep: 3,
+  });
 }
 
 export async function getProducts(): Promise<Product[]> {

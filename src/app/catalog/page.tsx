@@ -1,6 +1,6 @@
 import Link from "next/link";
 import ProductCard from "@/app/components/ProductCard";
-import { CATEGORIES, getProducts, type Category } from "@/lib/products";
+import { getCategories, getProducts } from "@/lib/products";
 
 export const instant = false;
 
@@ -10,10 +10,8 @@ export default async function CatalogPage({
   searchParams: Promise<{ category?: string }>;
 }) {
   const { category } = await searchParams;
-  const activeCategory = CATEGORIES.includes(category as Category)
-    ? (category as Category)
-    : "All";
-  const allProducts = await getProducts();
+  const [allProducts, categories] = await Promise.all([getProducts(), getCategories()]);
+  const activeCategory = category && categories.includes(category) ? category : "All";
   const products =
     activeCategory === "All"
       ? allProducts
@@ -29,11 +27,11 @@ export default async function CatalogPage({
       <section className="section catalog-section">
         <div className="filter-bar" aria-label="Filter products">
           <Link className={activeCategory === "All" ? "active" : ""} href="/catalog">All</Link>
-          {CATEGORIES.map((item) => (
+          {categories.map((item) => (
             <Link
               key={item}
               className={activeCategory === item ? "active" : ""}
-              href={`/catalog?category=${item}`}
+              href={`/catalog?category=${encodeURIComponent(item)}`}
             >
               {item}
             </Link>
