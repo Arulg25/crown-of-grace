@@ -334,7 +334,7 @@ button, input, select, textarea { font: inherit; }
 .footer-contact a:hover .contact-location { background: #ea4335; }
 .contact-text { display: flex; flex-direction: column; gap: 2px; font-size: 14px; font-weight: 600; letter-spacing: .2px; white-space: nowrap; }
 .contact-text small { color: rgba(255,255,255,.55); font-size: 10px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; }
-.contact-text address { font-style: normal; font-weight: 500; line-height: 1.5; }
+.contact-text address { margin: 0; font-size: 13px; font-style: normal; font-weight: 500; line-height: 1.5; }
 
 @media (max-width: 900px) {
   .main-nav, .desktop-only { display: none; }
