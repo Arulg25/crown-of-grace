@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { logoutAction } from "@/app/auth-actions";
 import { getProducts } from "@/lib/products";
 
 export default async function AdminPage() {
@@ -9,7 +10,12 @@ export default async function AdminPage() {
     <section className="admin-section">
       <div className="admin-heading">
         <div><span className="eyebrow">Admin dashboard</span><h1>Manage products</h1></div>
-        <Link className="button button-primary" href="/admin/create">+ Add product</Link>
+        <div className="admin-heading-actions">
+          <Link className="button button-primary" href="/admin/create">+ Add product</Link>
+          <form action={logoutAction}>
+            <button className="button button-ghost" type="submit">Log out</button>
+          </form>
+        </div>
       </div>
       <div className="admin-table-wrap">
         <table className="admin-table">

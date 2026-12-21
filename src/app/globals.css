@@ -125,6 +125,20 @@ button, input, select, textarea { font: inherit; }
 .form-grid label > span:first-child { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; }
 .form-grid input, .form-grid select, .form-grid textarea { width: 100%; padding: 12px; border: 1px solid #ddd; background: #fff; outline: none; }
 .form-grid input:focus, .form-grid select:focus, .form-grid textarea:focus { border-color: var(--burgundy); }
+.form-grid label small { color: var(--muted); font-size: 12px; }
+.admin-heading-actions { display: flex; gap: 12px; align-items: center; }
+.admin-icon { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 1px solid rgba(125,38,56,.25); border-radius: 50%; color: var(--burgundy); }
+.admin-icon:hover { background: var(--burgundy); color: #fff; }
+.login-section { display: flex; justify-content: center; padding: 80px 5vw; min-height: 600px; background: var(--blush-light); }
+.login-card { width: 100%; max-width: 420px; padding: 40px 35px; background: #fff; box-shadow: var(--shadow); }
+.login-card h1 { margin: 6px 0 8px; color: var(--burgundy-dark); font: 700 44px/1 Georgia, serif; }
+.login-card > p { color: var(--muted); margin: 0 0 24px; }
+.login-form { display: flex; flex-direction: column; gap: 16px; }
+.login-form label { display: flex; flex-direction: column; gap: 8px; }
+.login-form label span { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; }
+.login-form input { width: 100%; padding: 12px; border: 1px solid #ddd; outline: none; }
+.login-form input:focus { border-color: var(--burgundy); }
+.login-error { margin: 0; padding: 10px 12px; color: #9b1c2c; background: #fdecee; font-size: 14px; }
 .full-width { grid-column: 1/-1; }
 .checkbox-label { flex-direction: row !important; align-items: center; }
 .checkbox-label input { width: auto; }

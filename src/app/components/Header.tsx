@@ -40,9 +40,14 @@ export default function Header() {
         <Link href="/catalog?category=Chains">Chains</Link>
         <Link href="/catalog?category=Kamalan">Kamalan</Link>
         <Link href="/catalog?category=Bangles">Bangles</Link>
-        <Link href="/admin">Manage</Link>
         <Link className="cart-link" href="/cart">
           Bag <span className="cart-count">{cartCount}</span>
+        </Link>
+        <Link className="admin-icon" href="/admin" aria-label="Admin login" title="Admin login">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" />
+          </svg>
         </Link>
       </nav>
     </header>

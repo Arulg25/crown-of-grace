@@ -2,6 +2,8 @@
 
 import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
+import { cookies } from "next/headers";
+import { isValidSessionToken, SESSION_COOKIE } from "@/lib/auth";
 import {
   CATEGORIES,
   createProduct,
@@ -13,6 +15,13 @@ import {
 } from "@/lib/products";
 
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+
+async function requireAdmin() {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  if (!isValidSessionToken(token)) {
+    redirect("/login");
+  }
+}
 
 async function parseProduct(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
@@ -52,12 +61,14 @@ function revalidateStore() {
 }
 
 export async function createProductAction(formData: FormData) {
+  await requireAdmin();
   await createProduct(await parseProduct(formData));
   revalidateStore();
   redirect("/admin");
 }
 
 export async function updateProductAction(formData: FormData) {
+  await requireAdmin();
   const id = Number(formData.get("id"));
   if (!Number.isInteger(id)) {
     throw new Error("Invalid product id.");
@@ -69,6 +80,7 @@ export async function updateProductAction(formData: FormData) {
 }
 
 export async function deleteProductAction(formData: FormData) {
+  await requireAdmin();
   const id = Number(formData.get("id"));
   if (!Number.isInteger(id)) {
     throw new Error("Invalid product id.");
