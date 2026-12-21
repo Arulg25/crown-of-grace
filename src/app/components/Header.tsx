@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import { useCart } from "@/app/components/CartProvider";
 
@@ -11,11 +12,14 @@ export default function Header() {
   return (
     <header className="site-header">
       <Link className="brand" href="/" aria-label="Crown of Grace home">
-        <span className="brand-mark">C</span>
-        <span>
-          <strong>Crown of Grace</strong>
-          <small>Wear Your Grace</small>
-        </span>
+        <Image
+          className="brand-logo"
+          src="/crown-of-grace-logo.png"
+          alt="Crown of Grace"
+          width={66}
+          height={66}
+          priority
+        />
       </Link>
       <button
         className="nav-toggle"

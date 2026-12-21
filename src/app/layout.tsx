@@ -11,6 +11,10 @@ export const metadata: Metadata = {
   },
   description:
     "Trending chains, Kamalan and bangles for weddings, celebrations and gifting.",
+  icons: {
+    icon: "/crown-of-grace-logo.png",
+    apple: "/crown-of-grace-logo.png",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -19,9 +19,7 @@ button, input, select, textarea { font: inherit; }
 
 .site-header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: 14px 5vw; background: rgba(255,250,244,.96); border-bottom: 1px solid rgba(125,38,56,.09); backdrop-filter: blur(12px); }
 .brand { display: flex; align-items: center; gap: 10px; }
-.brand-mark { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--gold); border-radius: 50%; color: var(--burgundy); font: 700 27px Georgia, serif; }
-.brand strong { display: block; color: var(--burgundy); font: 700 21px Georgia, serif; line-height: 1; }
-.brand small { display: block; margin-top: 3px; color: var(--muted); font-size: 8px; letter-spacing: 2px; text-transform: uppercase; }
+.brand-logo { width: 66px; height: 66px; border-radius: 50%; object-fit: cover; box-shadow: 0 5px 18px rgba(81,21,38,.13); }
 .main-nav { display: flex; align-items: center; gap: 26px; font-size: 13px; font-weight: 600; }
 .main-nav a:hover { color: var(--burgundy); }
 .cart-link { display: flex; align-items: center; gap: 7px; }
