@@ -46,22 +46,22 @@ export default async function AdminPage() {
           <tbody>
             {products.map((product) => (
               <tr key={product.id}>
-                <td className="table-id">{product.id}</td>
-                <td>
+                <td className="table-id" data-label="#">{product.id}</td>
+                <td className="table-image-cell" data-label="Image">
                   <a href={product.imageUrl} target="_blank" rel="noreferrer" title="Open full image">
                     <Image className="table-image" src={product.imageUrl} alt={product.name} width={90} height={90} />
                   </a>
                 </td>
-                <td><strong>{product.name}</strong></td>
-                <td><span className="table-badge">{product.category}</span></td>
-                <td className="table-description">{product.description}</td>
-                <td className="table-price">₹{product.price.toLocaleString("en-IN")}</td>
-                <td>
+                <td className="table-name" data-label="Name"><strong>{product.name}</strong></td>
+                <td data-label="Category"><span className="table-badge">{product.category}</span></td>
+                <td className="table-description" data-label="Description">{product.description}</td>
+                <td className="table-price" data-label="Price">₹{product.price.toLocaleString("en-IN")}</td>
+                <td data-label="Featured">
                   <span className={`table-badge ${product.isFeatured ? "badge-yes" : "badge-no"}`}>
                     {product.isFeatured ? "Yes" : "No"}
                   </span>
                 </td>
-                <td>
+                <td className="table-actions-cell" data-label="Actions">
                   <RowActions id={product.id} name={product.name} />
                 </td>
               </tr>
