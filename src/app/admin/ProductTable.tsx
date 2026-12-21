@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useActionState, useMemo, useRef, useState } from "react";
+import { useActionState, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
-import { bulkProductAction, type BulkState } from "@/app/actions";
+import { bulkProductAction, setTrendingAction, type BulkState } from "@/app/actions";
 import type { Category, Product } from "@/lib/products";
 import RowActions from "./RowActions";
 
@@ -29,6 +29,38 @@ function TableImage({ src, alt }: { src: string; alt: string }) {
   const [failed, setFailed] = useState(false);
   if (failed) return <span className="table-image-fallback" role="img" aria-label={alt}>♕</span>;
   return <Image className="table-image" src={src} alt={alt} width={90} height={90} onError={() => setFailed(true)} />;
+}
+
+// One-click Trending on/off for a product. Shows the new state at once and
+// reverts if saving fails.
+function TrendingSwitch({ id, name, on }: { id: number; name: string; on: boolean }) {
+  const [optimistic, setOptimistic] = useOptimistic(on);
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState(false);
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={optimistic}
+      aria-label={`Trending: ${name}`}
+      title={error ? "Could not save. Try again." : optimistic ? "Trending: click to turn off" : "Click to mark as trending"}
+      className={`trend-switch ${optimistic ? "on" : ""} ${pending ? "pending" : ""} ${error ? "error" : ""}`}
+      onClick={() =>
+        startTransition(async () => {
+          setError(false);
+          setOptimistic(!optimistic);
+          try {
+            await setTrendingAction(id, !optimistic);
+          } catch {
+            setError(true);
+          }
+        })
+      }
+    >
+      <span className="trend-knob" aria-hidden="true" />
+      <span className="trend-label">{optimistic ? "Trending" : "Off"}</span>
+    </button>
+  );
 }
 
 function BulkButton({ operation, children, className = "button button-ghost" }: { operation: string; children: React.ReactNode; className?: string }) {
@@ -124,8 +156,8 @@ export default function ProductTable({ products, categories }: { products: Produ
         <div className={`bulk-bar ${chosen.length ? "open" : ""}`} aria-hidden={!chosen.length} inert={!chosen.length}>
           <strong>{chosen.length} selected</strong>
           <div className="bulk-actions">
-            <BulkButton operation="feature">★ Feature</BulkButton>
-            <BulkButton operation="unfeature">☆ Unfeature</BulkButton>
+            <BulkButton operation="feature">✦ Mark trending</BulkButton>
+            <BulkButton operation="unfeature">Remove trending</BulkButton>
             <button type="button" className="button button-danger" onClick={() => dialog.current?.showModal()}>
               Delete
             </button>
@@ -159,7 +191,7 @@ export default function ProductTable({ products, categories }: { products: Produ
                 <input type="checkbox" checked={allChosen} onChange={toggleAll} aria-label="Select all shown products" />
               </th>
               <th className="table-sno">S.No</th><th>Image</th><th>Name</th><th>Category</th><th>Description</th>
-              <th>Price</th><th>Featured</th><th>Added</th><th>Actions</th>
+              <th>Price</th><th>Trending</th><th>Added</th><th>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -183,9 +215,7 @@ export default function ProductTable({ products, categories }: { products: Produ
                 <td className="table-description">{product.description}</td>
                 <td className="table-price">₹{product.price.toLocaleString("en-IN")}</td>
                 <td>
-                  <span className={`table-badge ${product.isFeatured ? "badge-yes" : "badge-no"}`}>
-                    {product.isFeatured ? "Yes" : "No"}
-                  </span>
+                  <TrendingSwitch id={product.id} name={product.name} on={product.isFeatured} />
                 </td>
                 <td className="table-date">{showDate(product.createdAt)}</td>
                 <td className="table-actions-cell">

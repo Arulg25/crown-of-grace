@@ -99,7 +99,15 @@ export async function updateProductAction(formData: FormData) {
   redirect("/admin?status=updated");
 }
 
-export type BulkState = { error?: string; done?: string };
+// Turns Trending on or off for one product from the admin table switch.
+export async function setTrendingAction(id: number, isTrending: boolean) {
+  await requireAdmin();
+  if (!Number.isInteger(id)) throw new Error("Invalid product id.");
+  await setFeatured([id], isTrending);
+  revalidateStore();
+}
+
+export type BulkState ={ error?: string; done?: string };
 
 // Runs one action on every product ticked in the admin table.
 export async function bulkProductAction(_prev: BulkState, formData: FormData): Promise<BulkState> {
@@ -118,7 +126,7 @@ export async function bulkProductAction(_prev: BulkState, formData: FormData): P
     return { error: error instanceof Error ? error.message : "Could not update the products." };
   }
   revalidateStore();
-  const verb = operation === "delete" ? "deleted" : operation === "feature" ? "marked as featured" : "removed from featured";
+  const verb = operation === "delete" ? "deleted" : operation === "feature" ? "marked as trending" : "removed from trending";
   return { done: `${count} ${verb}.` };
 }
 

@@ -33,9 +33,13 @@ export default function ProductForm({ product, categories, action }: ProductForm
           <span>Description</span>
           <textarea name="description" rows={5} defaultValue={product?.description} required maxLength={500} />
         </label>
-        <label className="checkbox-label">
+        <label className="trend-toggle full-width">
           <input name="isFeatured" type="checkbox" defaultChecked={product?.isFeatured} />
-          <span>Featured / trending product</span>
+          <span className="trend-toggle-track" aria-hidden="true"><span /></span>
+          <span className="trend-toggle-text">
+            <strong>✦ Mark as Trending</strong>
+            <small>Shows a Trending badge and lists it under &quot;Featured pieces&quot; on the home page.</small>
+          </span>
         </label>
       </div>
       <div className="form-actions">
