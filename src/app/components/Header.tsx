@@ -94,7 +94,6 @@ export default function Header() {
           {LINKS.map((link, index) => (
             <Link key={link.href} href={link.href} onClick={close} style={{ transitionDelay: open ? `${80 + index * 40}ms` : "0ms" }}>
               <span>{link.label}</span>
-              <span aria-hidden="true">→</span>
             </Link>
           ))}
         </nav>
