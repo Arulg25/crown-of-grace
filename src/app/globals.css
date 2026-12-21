@@ -47,16 +47,29 @@ button, input, select, textarea { font: inherit; }
 
 /* Mobile drawer */
 .nav-backdrop, .nav-drawer { display: none; }
-.nav-backdrop { position: fixed; inset: 0; z-index: 45; background: rgba(40,10,18,.45); opacity: 0; pointer-events: none; transition: opacity .3s; }
+.nav-backdrop { position: fixed; inset: 0; z-index: 45; background: rgba(40,10,18,.4); opacity: 0; pointer-events: none; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); transition: opacity .45s ease; }
 .nav-backdrop.open { opacity: 1; pointer-events: auto; }
-.nav-drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 50; flex-direction: column; width: min(86vw, 360px); padding: 26px 24px 30px; overflow-y: auto; background: linear-gradient(170deg, var(--cream) 0%, var(--blush-light) 100%); visibility: hidden; transform: translateX(100%); transition: transform .35s cubic-bezier(.2,.8,.2,1), visibility 0s .35s; }
-.nav-drawer.open { visibility: visible; transform: translateX(0); box-shadow: -20px 0 60px rgba(81,21,38,.2); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
-.drawer-head { display: flex; align-items: center; justify-content: space-between; height: 42px; margin-bottom: 18px; padding-right: 54px; }
+.nav-drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 50; flex-direction: column; width: min(86vw, 360px); padding: 26px 24px 30px; overflow-y: auto; border-radius: 22px 0 0 22px; background: linear-gradient(170deg, var(--cream) 0%, var(--blush-light) 100%); visibility: hidden; transform: translateX(104%); transition: transform .5s cubic-bezier(.32,.72,0,1), box-shadow .5s, visibility 0s .5s; }
+.nav-drawer.open { visibility: visible; transform: translateX(0); box-shadow: -24px 0 70px rgba(81,21,38,.25); transition: transform .55s cubic-bezier(.32,.72,0,1), box-shadow .55s; }
+.drawer-head { display: flex; align-items: center; gap: 12px; height: 42px; margin-bottom: 18px; padding-right: 54px; }
 .drawer-head .eyebrow { margin: 0; }
-.drawer-crown { color: var(--gold); font: 28px Georgia, serif; }
+.drawer-crown { color: var(--gold); font: 24px Georgia, serif; order: -1; }
+.drawer-head, .drawer-actions, .drawer-note { opacity: 0; transform: translateY(10px); transition: opacity .3s, transform .3s; }
+.nav-drawer.open .drawer-head { opacity: 1; transform: none; transition: opacity .4s .12s, transform .5s .12s cubic-bezier(.32,.72,0,1); }
+.nav-drawer.open .drawer-actions { opacity: 1; transform: none; transition: opacity .4s .5s, transform .5s .5s cubic-bezier(.32,.72,0,1); }
+.nav-drawer.open .drawer-note { opacity: 1; transform: none; transition: opacity .4s .6s, transform .5s .6s; }
 .drawer-links { display: flex; flex-direction: column; border-top: 1px solid rgba(125,38,56,.12); }
-.drawer-links a { display: flex; align-items: center; justify-content: space-between; padding: 17px 4px; border-bottom: 1px solid rgba(125,38,56,.12); color: var(--burgundy-dark); font: 600 25px Georgia, serif; opacity: 0; transform: translateX(18px); transition: opacity .3s, transform .3s, color .2s; }
-.nav-drawer.open .drawer-links a { opacity: 1; transform: none; }
+.drawer-links a { display: flex; align-items: center; justify-content: space-between; padding: 17px 4px; border-bottom: 1px solid rgba(125,38,56,.12); color: var(--burgundy-dark); font: 600 25px Georgia, serif; opacity: 0; transform: translateX(40px); transition: opacity .2s, transform .3s, color .2s; }
+.nav-drawer.open .drawer-links a { opacity: 1; transform: none; transition: opacity .45s var(--d, .2s), transform .6s var(--d, .2s) cubic-bezier(.32,.72,0,1), color .2s; }
+.drawer-links a:nth-child(1) { --d: .16s; }
+.drawer-links a:nth-child(2) { --d: .22s; }
+.drawer-links a:nth-child(3) { --d: .28s; }
+.drawer-links a:nth-child(4) { --d: .34s; }
+.drawer-links a:nth-child(5) { --d: .40s; }
+.drawer-links a:nth-child(6) { --d: .46s; }
+@media (prefers-reduced-motion: reduce) {
+  .nav-drawer, .nav-drawer *, .nav-backdrop { transition-duration: .01s !important; transition-delay: 0s !important; }
+}
 .drawer-links a span:last-child { color: var(--gold); font-size: 18px; transition: transform .2s; }
 .drawer-links a:hover { color: var(--burgundy); }
 .drawer-links a:hover span:last-child { transform: translateX(4px); }
