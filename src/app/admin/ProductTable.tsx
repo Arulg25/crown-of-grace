@@ -24,6 +24,13 @@ function inRange(product: Product, range: DateRange, now: number) {
   return now - added <= Number(range) * DAY;
 }
 
+// Shows a crown placeholder when a product photo fails to load.
+function TableImage({ src, alt }: { src: string; alt: string }) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <span className="table-image-fallback" role="img" aria-label={alt}>♕</span>;
+  return <Image className="table-image" src={src} alt={alt} width={90} height={90} onError={() => setFailed(true)} />;
+}
+
 function BulkButton({ operation, children, className = "button button-ghost" }: { operation: string; children: React.ReactNode; className?: string }) {
   const { pending } = useFormStatus();
   return (
@@ -167,7 +174,7 @@ export default function ProductTable({ products, categories }: { products: Produ
                 <td className="table-sno">{index + 1}</td>
                 <td className="table-image-cell">
                   <a href={product.imageUrl} target="_blank" rel="noreferrer" title="Open full image">
-                    <Image className="table-image" src={product.imageUrl} alt={product.name} width={90} height={90} />
+                    <TableImage src={product.imageUrl} alt={product.name} />
                     {product.images.length > 1 && <span className="table-photo-count">{product.images.length}</span>}
                   </a>
                 </td>
