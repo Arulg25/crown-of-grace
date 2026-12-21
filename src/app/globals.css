@@ -319,6 +319,15 @@ button, input, select, textarea { font: inherit; }
 .site-footer p, .site-footer a { display: block; margin: 8px 0; font-size: 12px; }
 .site-footer strong { display: block; margin-bottom: 14px; color: #fff; }
 .footer-crown { color: var(--blush); font-size: 26px; }
+.site-footer { grid-template-columns: 1.4fr .8fr 1.2fr; }
+.site-footer address { margin: 8px 0; font-size: 12px; font-style: normal; line-height: 1.6; }
+.site-footer a:hover { color: #fff; }
+.footer-whatsapp { display: inline-flex !important; align-items: center; gap: 8px; width: fit-content; padding: 8px 14px; border-radius: 999px; color: #fff; background: #25d366; font-weight: 700; transition: transform .2s, box-shadow .2s; }
+.footer-whatsapp:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(37,211,102,.35); }
+.footer-location { display: flex !important; align-items: flex-start; gap: 8px; }
+.footer-location svg { flex: none; margin-top: 6px; color: #ea4335; transition: transform .25s; }
+.footer-location:hover svg { transform: translateY(-3px) scale(1.15); }
+.footer-location address { margin: 6px 0 0; text-decoration: underline; text-decoration-color: rgba(255,255,255,.3); text-underline-offset: 3px; }
 
 @media (max-width: 900px) {
   .main-nav, .desktop-only { display: none; }
