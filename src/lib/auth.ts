@@ -1,12 +1,18 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
 // Admin credentials come from environment variables set in Vercel:
-//   ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_SESSION_SECRET (any long random string)
+//   ADMIN_EMAIL, ADMIN_PASSWORD
+//   ADMIN_SESSION_SECRET (optional) signs the login cookie. Without it, a key
+//   derived from the email and password is used, so changing the password
+//   also signs every admin out.
 export const SESSION_COOKIE = "cog_admin";
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 
 function secret() {
-  return process.env.ADMIN_SESSION_SECRET ?? "";
+  if (process.env.ADMIN_SESSION_SECRET) return process.env.ADMIN_SESSION_SECRET;
+  return createHash("sha256")
+    .update(`crown-of-grace-admin:${process.env.ADMIN_EMAIL}:${process.env.ADMIN_PASSWORD}`)
+    .digest("hex");
 }
 
 function sign(value: string) {
@@ -20,7 +26,7 @@ function safeEqual(a: string, b: string) {
 }
 
 export function isAuthConfigured() {
-  return Boolean(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD && secret());
+  return Boolean(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD);
 }
 
 export function checkCredentials(email: string, password: string) {

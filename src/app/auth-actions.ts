@@ -17,7 +17,10 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
   const password = String(formData.get("password") ?? "");
 
   if (!isAuthConfigured()) {
-    return { error: "Admin login is not set up yet. Add ADMIN_EMAIL, ADMIN_PASSWORD and ADMIN_SESSION_SECRET in Vercel." };
+    return {
+      error:
+        "Admin login is not set up yet. In Vercel, add ADMIN_EMAIL and ADMIN_PASSWORD under Settings → Environment Variables, then redeploy.",
+    };
   }
   if (!checkCredentials(email, password)) {
     return { error: "Incorrect email or password." };
