@@ -322,12 +322,19 @@ button, input, select, textarea { font: inherit; }
 .site-footer { grid-template-columns: 1.4fr .8fr 1.2fr; }
 .site-footer address { margin: 8px 0; font-size: 12px; font-style: normal; line-height: 1.6; }
 .site-footer a:hover { color: #fff; }
-.footer-whatsapp { display: inline-flex !important; align-items: center; gap: 8px; width: fit-content; padding: 8px 14px; border-radius: 999px; color: #fff; background: #25d366; font-weight: 700; transition: transform .2s, box-shadow .2s; }
-.footer-whatsapp:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(37,211,102,.35); }
-.footer-location { display: flex !important; align-items: flex-start; gap: 8px; }
-.footer-location svg { flex: none; margin-top: 6px; color: #ea4335; transition: transform .25s; }
-.footer-location:hover svg { transform: translateY(-3px) scale(1.15); }
-.footer-location address { margin: 6px 0 0; text-decoration: underline; text-decoration-color: rgba(255,255,255,.3); text-underline-offset: 3px; }
+.footer-contact { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.footer-contact a { display: flex !important; align-items: center; gap: 14px; margin: 0 !important; color: #fff; }
+.contact-icon { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border: 1px solid rgba(255,255,255,.18); border-radius: 50%; background: rgba(255,255,255,.06); transition: transform .25s, background .25s, border-color .25s, color .25s; }
+.contact-whatsapp { color: #25d366; }
+.contact-instagram { color: #f08bc0; }
+.contact-location { color: #ff6b5e; }
+.footer-contact a:hover .contact-icon { transform: translateY(-2px); border-color: transparent; color: #fff; }
+.footer-contact a:hover .contact-whatsapp { background: #25d366; }
+.footer-contact a:hover .contact-instagram { background: linear-gradient(45deg, #f9a03f, #e1306c, #833ab4); }
+.footer-contact a:hover .contact-location { background: #ea4335; }
+.contact-text { display: flex; flex-direction: column; gap: 2px; font-size: 14px; font-weight: 600; letter-spacing: .2px; white-space: nowrap; }
+.contact-text small { color: rgba(255,255,255,.55); font-size: 10px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; }
+.contact-text address { font-style: normal; font-weight: 500; line-height: 1.5; }
 
 @media (max-width: 900px) {
   .main-nav, .desktop-only { display: none; }
