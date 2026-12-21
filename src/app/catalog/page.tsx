@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import ProductCard from "@/app/components/ProductCard";
 import { getCategories, getProducts } from "@/lib/products";
 
@@ -10,6 +11,8 @@ export default async function CatalogPage({
   searchParams: Promise<{ category?: string }>;
 }) {
   const { category } = await searchParams;
+  // Old links used the category's former name.
+  if (category === "Kamalan") redirect("/catalog?category=Earrings");
   const [allProducts, categories] = await Promise.all([getProducts(), getCategories()]);
   const activeCategory = category && categories.includes(category) ? category : "All";
   const products =
