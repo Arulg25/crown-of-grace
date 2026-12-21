@@ -104,10 +104,10 @@ export async function requestPasswordResetAction(
         subject: "Reset your Crown of Grace admin password",
         text: `Open this link to choose a new admin password: ${link}\n\nThe link works for ${RESET_LINK_MINUTES} minutes and only once. If you did not ask for this, ignore this email.`,
         html: `
-          <div style="font-family:Georgia,serif;color:#511526;max-width:480px">
+          <div style="font-family:Georgia,serif;color:#17406b;max-width:480px">
             <h2 style="margin:0 0 12px">Reset your admin password</h2>
             <p>Someone asked to reset the Crown of Grace admin password. Choose a new one here:</p>
-            <p><a href="${link}" style="display:inline-block;padding:12px 22px;background:#7d2638;color:#fff;text-decoration:none">Choose a new password</a></p>
+            <p><a href="${link}" style="display:inline-block;padding:12px 22px;background:#2f80c9;color:#fff;text-decoration:none">Choose a new password</a></p>
             <p style="color:#8a5a66;font-size:14px">The link works for ${RESET_LINK_MINUTES} minutes and only once. If you did not ask for this, you can ignore this email.</p>
           </div>`,
       });
