@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ProductImage from "@/app/components/ProductImage";
 import Link from "next/link";
 import AddToBag from "@/app/components/AddToBag";
 import type { Product } from "@/lib/products";
@@ -8,12 +8,12 @@ export default function ProductCard({ product }: { product: Product }) {
     <article className="product-card">
       <Link href={`/catalog/${product.id}`}>
         <div className="product-image">
-          <Image
+          <ProductImage
             src={product.imageUrl}
             alt={product.name}
-            fill
             sizes="(max-width: 620px) 100vw, (max-width: 900px) 50vw, 33vw"
           />
+          {product.images.length > 1 && <span className="product-photos">{product.images.length} photos</span>}
           {product.isFeatured && <span className="product-badge">Trending</span>}
         </div>
         <div className="product-info">
