@@ -1,4 +1,7 @@
-export type Category = "Chains" | "Kamalan" | "Bangles";
+import { cacheLife, cacheTag } from "next/cache";
+import { del, get, put } from "@vercel/blob";
+
+export type Category ="Chains" | "Kamalan" | "Bangles";
 
 export type Product = {
   id: number;
@@ -90,54 +93,95 @@ const initialProducts: Product[] = [
   },
 ];
 
-type ProductStore = {
-  crownOfGraceProducts?: Product[];
-};
+// Products are stored as one JSON file in Vercel Blob. Without a Blob token
+// (e.g. local dev before `vercel env pull`) the starter products are used
+// read-only.
+export const PRODUCTS_TAG = "products";
+const PRODUCTS_PATH = "data/products.json";
 
-const store = globalThis as typeof globalThis & ProductStore;
-store.crownOfGraceProducts ??= initialProducts.map((product) => ({ ...product }));
-
-export function getProducts(): Product[] {
-  return (store.crownOfGraceProducts ?? [])
-    .filter((product) => product.isActive)
-    .map((product) => ({ ...product }));
+function hasBlobStore() {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 }
 
-export function getProduct(id: number): Product | undefined {
-  return store.crownOfGraceProducts
-    ?.find((product) => product.id === id && product.isActive)
-    ? { ...store.crownOfGraceProducts.find((product) => product.id === id)! }
-    : undefined;
+async function readAllProducts(): Promise<Product[]> {
+  "use cache";
+  cacheTag(PRODUCTS_TAG);
+  cacheLife("max");
+
+  if (!hasBlobStore()) return initialProducts;
+
+  const result = await get(PRODUCTS_PATH, { access: "public", useCache: false });
+  if (!result || result.statusCode !== 200) return initialProducts;
+  return JSON.parse(await new Response(result.stream).text()) as Product[];
 }
 
-export function createProduct(input: ProductInput): Product {
-  const products = store.crownOfGraceProducts ?? [];
+async function writeAllProducts(products: Product[]) {
+  if (!hasBlobStore()) {
+    throw new Error(
+      "Vercel Blob is not connected. Add a Blob store to the project so BLOB_READ_WRITE_TOKEN is set.",
+    );
+  }
+  await put(PRODUCTS_PATH, JSON.stringify(products), {
+    access: "public",
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: "application/json",
+    cacheControlMaxAge: 60,
+  });
+}
+
+export async function uploadProductImage(file: File): Promise<string> {
+  if (!hasBlobStore()) {
+    throw new Error("Vercel Blob is not connected, so images cannot be uploaded.");
+  }
+  const blob = await put(`products/${file.name}`, file, {
+    access: "public",
+    addRandomSuffix: true,
+    contentType: file.type,
+  });
+  return blob.url;
+}
+
+export async function getProducts(): Promise<Product[]> {
+  const products = await readAllProducts();
+  return products.filter((product) => product.isActive);
+}
+
+export async function getProduct(id: number): Promise<Product | undefined> {
+  const products = await readAllProducts();
+  return products.find((product) => product.id === id && product.isActive);
+}
+
+export async function createProduct(input: ProductInput): Promise<Product> {
+  const products = await readAllProducts();
   const product: Product = {
     ...input,
     id: products.reduce((max, item) => Math.max(max, item.id), 0) + 1,
     isActive: true,
   };
-  store.crownOfGraceProducts = [...products, product];
-  return { ...product };
+  await writeAllProducts([...products, product]);
+  return product;
 }
 
-export function updateProduct(id: number, input: ProductInput): Product {
-  const products = store.crownOfGraceProducts ?? [];
-  const index = products.findIndex((product) => product.id === id);
-  if (index === -1) {
+export async function updateProduct(id: number, input: ProductInput): Promise<Product> {
+  const products = await readAllProducts();
+  const existing = products.find((product) => product.id === id);
+  if (!existing) {
     throw new Error("Product not found.");
   }
 
-  const updated = { ...products[index], ...input };
-  const next = [...products];
-  next[index] = updated;
-  store.crownOfGraceProducts = next;
-  return { ...updated };
+  const updated = { ...existing, ...input };
+  await writeAllProducts(products.map((product) => (product.id === id ? updated : product)));
+  return updated;
 }
 
-export function deleteProduct(id: number): void {
-  const products = store.crownOfGraceProducts ?? [];
-  store.crownOfGraceProducts = products.map((product) =>
-    product.id === id ? { ...product, isActive: false } : product,
+export async function deleteProduct(id: number): Promise<void> {
+  const products = await readAllProducts();
+  const target = products.find((product) => product.id === id);
+  await writeAllProducts(
+    products.map((product) => (product.id === id ? { ...product, isActive: false } : product)),
   );
+  if (target?.imageUrl.includes(".blob.vercel-storage.com")) {
+    await del(target.imageUrl).catch(() => {});
+  }
 }

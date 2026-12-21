@@ -11,7 +11,7 @@ export default async function DeleteProductPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const product = getProduct(Number(id));
+  const product = await getProduct(Number(id));
   if (!product) notFound();
 
   return (

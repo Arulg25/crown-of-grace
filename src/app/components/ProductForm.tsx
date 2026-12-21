@@ -27,9 +27,13 @@ export default function ProductForm({ product, action }: ProductFormProps) {
           <input name="price" type="number" min="1" step="1" defaultValue={product?.price} required />
         </label>
         <label>
-          <span>Image URL</span>
-          <input name="imageUrl" type="url" defaultValue={product?.imageUrl} required />
+          <span>Upload image</span>
+          <input name="imageFile" type="file" accept="image/*" required={!product} />
+          <small>
+            {product ? "Leave empty to keep the current image." : "JPG, PNG or WebP, up to 4 MB."}
+          </small>
         </label>
+        {product && <input type="hidden" name="imageUrl" value={product.imageUrl} />}
         <label className="full-width">
           <span>Description</span>
           <textarea name="description" rows={5} defaultValue={product?.description} required maxLength={500} />

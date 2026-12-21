@@ -2,8 +2,8 @@ import Link from "next/link";
 import ProductCard from "@/app/components/ProductCard";
 import { getProducts } from "@/lib/products";
 
-export default function Home() {
-  const featured = getProducts().filter((product) => product.isFeatured);
+export default async function Home() {
+  const featured = (await getProducts()).filter((product) => product.isFeatured);
 
   return (
     <>

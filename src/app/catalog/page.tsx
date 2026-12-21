@@ -13,10 +13,11 @@ export default async function CatalogPage({
   const activeCategory = CATEGORIES.includes(category as Category)
     ? (category as Category)
     : "All";
+  const allProducts = await getProducts();
   const products =
     activeCategory === "All"
-      ? getProducts()
-      : getProducts().filter((product) => product.category === activeCategory);
+      ? allProducts
+      : allProducts.filter((product) => product.category === activeCategory);
 
   return (
     <>

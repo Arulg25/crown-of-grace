@@ -2,8 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { getProducts } from "@/lib/products";
 
-export default function AdminPage() {
-  const products = getProducts();
+export default async function AdminPage() {
+  const products = await getProducts();
 
   return (
     <section className="admin-section">

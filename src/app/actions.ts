@@ -1,22 +1,37 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { updateTag } from "next/cache";
 import {
   CATEGORIES,
   createProduct,
   deleteProduct,
+  PRODUCTS_TAG,
   type Category,
   updateProduct,
+  uploadProductImage,
 } from "@/lib/products";
 
-function parseProduct(formData: FormData) {
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
+
+async function parseProduct(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
   const category = String(formData.get("category") ?? "") as Category;
   const description = String(formData.get("description") ?? "").trim();
   const price = Number(formData.get("price"));
-  const imageUrl = String(formData.get("imageUrl") ?? "").trim();
+  let imageUrl = String(formData.get("imageUrl") ?? "").trim();
   const isFeatured = formData.get("isFeatured") === "on";
+
+  const file = formData.get("imageFile");
+  if (file instanceof File && file.size > 0) {
+    if (!file.type.startsWith("image/")) {
+      throw new Error("Please upload an image file.");
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      throw new Error("Image must be smaller than 4 MB.");
+    }
+    imageUrl = await uploadProductImage(file);
+  }
 
   if (
     !name ||
@@ -33,13 +48,11 @@ function parseProduct(formData: FormData) {
 }
 
 function revalidateStore() {
-  revalidatePath("/");
-  revalidatePath("/catalog");
-  revalidatePath("/admin");
+  updateTag(PRODUCTS_TAG);
 }
 
 export async function createProductAction(formData: FormData) {
-  createProduct(parseProduct(formData));
+  await createProduct(await parseProduct(formData));
   revalidateStore();
   redirect("/admin");
 }
@@ -50,9 +63,8 @@ export async function updateProductAction(formData: FormData) {
     throw new Error("Invalid product id.");
   }
 
-  updateProduct(id, parseProduct(formData));
+  await updateProduct(id, await parseProduct(formData));
   revalidateStore();
-  revalidatePath(`/catalog/${id}`);
   redirect("/admin");
 }
 
@@ -62,8 +74,7 @@ export async function deleteProductAction(formData: FormData) {
     throw new Error("Invalid product id.");
   }
 
-  deleteProduct(id);
+  await deleteProduct(id);
   revalidateStore();
-  revalidatePath(`/catalog/${id}`);
   redirect("/admin");
 }
