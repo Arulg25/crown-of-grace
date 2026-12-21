@@ -139,6 +139,9 @@ button, input, select, textarea { font: inherit; }
 .login-form input { width: 100%; padding: 12px; border: 1px solid #ddd; outline: none; }
 .login-form input:focus { border-color: var(--burgundy); }
 .login-error { margin: 0; padding: 10px 12px; color: #9b1c2c; background: #fdecee; font-size: 14px; }
+.login-success { margin: 0; padding: 12px 14px; color: #2f5d3a; background: #edf7ef; font-size: 14px; line-height: 1.5; }
+.login-link { align-self: center; color: var(--burgundy); font-size: 14px; font-weight: 600; }
+.login-link:hover { text-decoration: underline; }
 .full-width { grid-column: 1/-1; }
 .checkbox-label { flex-direction: row !important; align-items: center; }
 .checkbox-label input { width: auto; }

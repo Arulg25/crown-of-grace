@@ -1,5 +1,11 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { del, get, put } from "@vercel/blob";
+import {
+  deleteFile,
+  hasBlobStore,
+  readLatest,
+  saveNewVersion,
+  uploadPublicFile,
+} from "@/lib/blob-store";
 
 export type Category ="Chains" | "Kamalan" | "Bangles";
 
@@ -93,53 +99,43 @@ const initialProducts: Product[] = [
   },
 ];
 
-// Products are stored as one JSON file in Vercel Blob. Without a Blob token
-// (e.g. local dev before `vercel env pull`) the starter products are used
-// read-only.
+// Products are stored as JSON in Vercel Blob. Without a connected Blob store
+// (e.g. local dev) the starter products are shown and saving is disabled.
 export const PRODUCTS_TAG = "products";
-const PRODUCTS_PATH = "data/products.json";
+const PRODUCTS_FOLDER = "data/products/";
+const NOT_CONNECTED =
+  "Vercel Blob is not connected. In Vercel, open the project's Storage tab, connect a Blob store, then redeploy.";
 
-function hasBlobStore() {
-  return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+function isBlobImage(url: string) {
+  return url.includes(".blob.vercel-storage.com");
 }
 
+// Reads straight from Blob; used before saving so changes build on the latest data.
+async function loadProducts(): Promise<Product[]> {
+  if (!hasBlobStore()) return initialProducts;
+  const saved = await readLatest(PRODUCTS_FOLDER);
+  return saved ? (JSON.parse(saved) as Product[]) : initialProducts;
+}
+
+// Cached copy for pages; saving products refreshes it through PRODUCTS_TAG.
 async function readAllProducts(): Promise<Product[]> {
   "use cache";
   cacheTag(PRODUCTS_TAG);
   cacheLife("max");
-
-  if (!hasBlobStore()) return initialProducts;
-
-  const result = await get(PRODUCTS_PATH, { access: "public", useCache: false });
-  if (!result || result.statusCode !== 200) return initialProducts;
-  return JSON.parse(await new Response(result.stream).text()) as Product[];
+  return loadProducts();
 }
 
 async function writeAllProducts(products: Product[]) {
-  if (!hasBlobStore()) {
-    throw new Error(
-      "Vercel Blob is not connected. Add a Blob store to the project so BLOB_READ_WRITE_TOKEN is set.",
-    );
-  }
-  await put(PRODUCTS_PATH, JSON.stringify(products), {
-    access: "public",
-    addRandomSuffix: false,
-    allowOverwrite: true,
+  if (!hasBlobStore()) throw new Error(NOT_CONNECTED);
+  await saveNewVersion(PRODUCTS_FOLDER, JSON.stringify(products), {
     contentType: "application/json",
-    cacheControlMaxAge: 60,
+    keep: 5,
   });
 }
 
 export async function uploadProductImage(file: File): Promise<string> {
-  if (!hasBlobStore()) {
-    throw new Error("Vercel Blob is not connected, so images cannot be uploaded.");
-  }
-  const blob = await put(`products/${file.name}`, file, {
-    access: "public",
-    addRandomSuffix: true,
-    contentType: file.type,
-  });
-  return blob.url;
+  if (!hasBlobStore()) throw new Error(NOT_CONNECTED);
+  return uploadPublicFile(`products/${file.name}`, file);
 }
 
 export async function getProducts(): Promise<Product[]> {
@@ -153,7 +149,7 @@ export async function getProduct(id: number): Promise<Product | undefined> {
 }
 
 export async function createProduct(input: ProductInput): Promise<Product> {
-  const products = await readAllProducts();
+  const products = await loadProducts();
   const product: Product = {
     ...input,
     id: products.reduce((max, item) => Math.max(max, item.id), 0) + 1,
@@ -163,25 +159,31 @@ export async function createProduct(input: ProductInput): Promise<Product> {
   return product;
 }
 
-export async function updateProduct(id: number, input: ProductInput): Promise<Product> {
-  const products = await readAllProducts();
+export async function updateProduct(
+  id: number,
+  input: Omit<ProductInput, "imageUrl"> & { imageUrl?: string },
+): Promise<Product> {
+  const products = await loadProducts();
   const existing = products.find((product) => product.id === id);
   if (!existing) {
     throw new Error("Product not found.");
   }
 
-  const updated = { ...existing, ...input };
+  const updated = { ...existing, ...input, imageUrl: input.imageUrl ?? existing.imageUrl };
   await writeAllProducts(products.map((product) => (product.id === id ? updated : product)));
+  if (existing.imageUrl !== updated.imageUrl && isBlobImage(existing.imageUrl)) {
+    await deleteFile(existing.imageUrl).catch(() => {});
+  }
   return updated;
 }
 
 export async function deleteProduct(id: number): Promise<void> {
-  const products = await readAllProducts();
+  const products = await loadProducts();
   const target = products.find((product) => product.id === id);
   await writeAllProducts(
     products.map((product) => (product.id === id ? { ...product, isActive: false } : product)),
   );
-  if (target?.imageUrl.includes(".blob.vercel-storage.com")) {
-    await del(target.imageUrl).catch(() => {});
+  if (target && isBlobImage(target.imageUrl)) {
+    await deleteFile(target.imageUrl).catch(() => {});
   }
 }

@@ -23,37 +23,35 @@ async function requireAdmin() {
   }
 }
 
-async function parseProduct(formData: FormData) {
+// Checks the form and returns the product fields plus the chosen image, if any.
+// The image is uploaded by the caller only after this passes, so a rejected
+// form leaves no stray file in Blob.
+function parseProduct(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
   const category = String(formData.get("category") ?? "") as Category;
   const description = String(formData.get("description") ?? "").trim();
   const price = Number(formData.get("price"));
-  let imageUrl = String(formData.get("imageUrl") ?? "").trim();
   const isFeatured = formData.get("isFeatured") === "on";
-
   const file = formData.get("imageFile");
-  if (file instanceof File && file.size > 0) {
-    if (!file.type.startsWith("image/")) {
-      throw new Error("Please upload an image file.");
-    }
-    if (file.size > MAX_IMAGE_BYTES) {
-      throw new Error("Image must be smaller than 4 MB.");
-    }
-    imageUrl = await uploadProductImage(file);
-  }
+  const image = file instanceof File && file.size > 0 ? file : null;
 
   if (
     !name ||
     !CATEGORIES.includes(category) ||
     !description ||
     !Number.isFinite(price) ||
-    price <= 0 ||
-    !imageUrl.startsWith("https://")
+    price <= 0
   ) {
     throw new Error("Please complete every product field with valid values.");
   }
+  if (image && !image.type.startsWith("image/")) {
+    throw new Error("Please upload an image file.");
+  }
+  if (image && image.size > MAX_IMAGE_BYTES) {
+    throw new Error("Image must be smaller than 4 MB.");
+  }
 
-  return { name, category, description, price, imageUrl, isFeatured };
+  return { fields: { name, category, description, price, isFeatured }, image };
 }
 
 function revalidateStore() {
@@ -62,7 +60,9 @@ function revalidateStore() {
 
 export async function createProductAction(formData: FormData) {
   await requireAdmin();
-  await createProduct(await parseProduct(formData));
+  const { fields, image } = parseProduct(formData);
+  if (!image) throw new Error("Please choose a product image.");
+  await createProduct({ ...fields, imageUrl: await uploadProductImage(image) });
   revalidateStore();
   redirect("/admin");
 }
@@ -74,7 +74,9 @@ export async function updateProductAction(formData: FormData) {
     throw new Error("Invalid product id.");
   }
 
-  await updateProduct(id, await parseProduct(formData));
+  // Without a new image the product keeps the one it has.
+  const { fields, image } = parseProduct(formData);
+  await updateProduct(id, image ? { ...fields, imageUrl: await uploadProductImage(image) } : fields);
   revalidateStore();
   redirect("/admin");
 }
