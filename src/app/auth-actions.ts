@@ -17,7 +17,7 @@ import {
   SESSION_COOKIE,
   SESSION_MAX_AGE,
 } from "@/lib/auth";
-import { hasBlobStore } from "@/lib/blob-store";
+import { hasStorage } from "@/lib/blob-store";
 import { isEmailConfigured, sendEmail } from "@/lib/email";
 
 const NOT_SET_UP =
@@ -82,7 +82,7 @@ export async function requestPasswordResetAction(
   const email = String(formData.get("email") ?? "");
 
   if (!isAuthConfigured()) return { error: NOT_SET_UP };
-  if (!hasBlobStore()) {
+  if (!hasStorage()) {
     return {
       error:
         "Password reset needs Vercel Blob to save the new password. In Vercel, connect a Blob store to this project, then redeploy.",

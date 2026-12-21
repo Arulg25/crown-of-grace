@@ -1,7 +1,8 @@
 import { cacheLife, cacheTag } from "next/cache";
 import {
   deleteFile,
-  hasBlobStore,
+  hasStorage,
+  isStoredFile,
   readLatest,
   saveNewVersion,
   uploadPublicFile,
@@ -101,20 +102,17 @@ const initialProducts: Product[] = [
   },
 ];
 
-// Products are stored as JSON in Vercel Blob. Without a connected Blob store
-// (e.g. local dev) the starter products are shown and saving is disabled.
+// Products are stored as JSON in Vercel Blob (or local files during local
+// development; see blob-store.ts). On Vercel without a Blob store the starter
+// products are shown and saving is disabled.
 export const PRODUCTS_TAG = "products";
 const PRODUCTS_FOLDER = "data/products/";
 const NOT_CONNECTED =
   "Vercel Blob is not connected. In Vercel, open the project's Storage tab, connect a Blob store, then redeploy.";
 
-function isBlobImage(url: string) {
-  return url.includes(".blob.vercel-storage.com");
-}
-
 // Reads straight from Blob; used before saving so changes build on the latest data.
 async function loadProducts(): Promise<Product[]> {
-  if (!hasBlobStore()) return initialProducts;
+  if (!hasStorage()) return initialProducts;
   const saved = await readLatest(PRODUCTS_FOLDER);
   return saved ? (JSON.parse(saved) as Product[]) : initialProducts;
 }
@@ -128,7 +126,7 @@ async function readAllProducts(): Promise<Product[]> {
 }
 
 async function writeAllProducts(products: Product[]) {
-  if (!hasBlobStore()) throw new Error(NOT_CONNECTED);
+  if (!hasStorage()) throw new Error(NOT_CONNECTED);
   await saveNewVersion(PRODUCTS_FOLDER, JSON.stringify(products), {
     contentType: "application/json",
     keep: 5,
@@ -136,13 +134,13 @@ async function writeAllProducts(products: Product[]) {
 }
 
 export async function uploadProductImage(file: File): Promise<string> {
-  if (!hasBlobStore()) throw new Error(NOT_CONNECTED);
+  if (!hasStorage()) throw new Error(NOT_CONNECTED);
   return uploadPublicFile(`products/${file.name}`, file);
 }
 
 // Categories live next to products in Blob and share PRODUCTS_TAG for refreshes.
 async function loadCategories(): Promise<Category[]> {
-  if (!hasBlobStore()) return DEFAULT_CATEGORIES;
+  if (!hasStorage()) return DEFAULT_CATEGORIES;
   const saved = await readLatest(CATEGORIES_FOLDER);
   return saved ? (JSON.parse(saved) as Category[]) : DEFAULT_CATEGORIES;
 }
@@ -163,7 +161,7 @@ export async function addCategory(input: string): Promise<void> {
   if (!name || name.length > MAX_CATEGORY_LENGTH) {
     throw new Error(`Category name must be 1–${MAX_CATEGORY_LENGTH} characters.`);
   }
-  if (!hasBlobStore()) throw new Error(NOT_CONNECTED);
+  if (!hasStorage()) throw new Error(NOT_CONNECTED);
   const categories = await loadCategories();
   if (categories.some((existing) => existing.toLowerCase() === name.toLowerCase())) {
     throw new Error(`"${name}" is already a category.`);
@@ -207,7 +205,7 @@ export async function updateProduct(
 
   const updated = { ...existing, ...input, imageUrl: input.imageUrl ?? existing.imageUrl };
   await writeAllProducts(products.map((product) => (product.id === id ? updated : product)));
-  if (existing.imageUrl !== updated.imageUrl && isBlobImage(existing.imageUrl)) {
+  if (existing.imageUrl !== updated.imageUrl && isStoredFile(existing.imageUrl)) {
     await deleteFile(existing.imageUrl).catch(() => {});
   }
   return updated;
@@ -219,7 +217,7 @@ export async function deleteProduct(id: number): Promise<void> {
   await writeAllProducts(
     products.map((product) => (product.id === id ? { ...product, isActive: false } : product)),
   );
-  if (target && isBlobImage(target.imageUrl)) {
+  if (target && isStoredFile(target.imageUrl)) {
     await deleteFile(target.imageUrl).catch(() => {});
   }
 }

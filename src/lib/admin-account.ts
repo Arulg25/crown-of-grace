@@ -12,7 +12,7 @@ import {
   isValidSignedToken,
   safeEqual,
 } from "@/lib/auth";
-import { hasBlobStore, readLatest, saveNewVersion } from "@/lib/blob-store";
+import { hasStorage, readLatest, saveNewVersion } from "@/lib/blob-store";
 
 // A password set through "Forgot password" is saved in Vercel Blob, hashed and
 // then encrypted with a key derived from the Vercel settings (see auth.ts).
@@ -52,7 +52,7 @@ function decrypt(text: string): SavedPassword | null {
 }
 
 async function readSavedPassword() {
-  if (!hasBlobStore()) return null;
+  if (!hasStorage()) return null;
   const text = await readLatest(PASSWORD_FOLDER);
   return text ? decrypt(text) : null;
 }
