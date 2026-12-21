@@ -39,14 +39,14 @@ export default async function AdminPage() {
         <table className="admin-table">
           <thead>
             <tr>
-              <th>#</th><th>Image</th><th>Name</th><th>Category</th><th>Description</th>
+              <th className="table-sno">S.No</th><th>Image</th><th>Name</th><th>Category</th><th>Description</th>
               <th>Price</th><th>Featured</th><th>Actions</th>
             </tr>
           </thead>
           <tbody>
-            {products.map((product) => (
+            {products.map((product, index) => (
               <tr key={product.id}>
-                <td className="table-id" data-label="#">{product.id}</td>
+                <td className="table-sno" data-label="S.No">{index + 1}</td>
                 <td className="table-image-cell" data-label="Image">
                   <a href={product.imageUrl} target="_blank" rel="noreferrer" title="Open full image">
                     <Image className="table-image" src={product.imageUrl} alt={product.name} width={90} height={90} />
