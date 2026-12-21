@@ -82,10 +82,16 @@ button, input, select, textarea { font: inherit; }
 .hero h1 em { color: var(--burgundy); font-weight: 500; }
 .hero-copy > p { max-width: 570px; margin: 30px 0; color: var(--muted); font-size: 17px; line-height: 1.8; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 22px; border: 1px solid transparent; border-radius: 2px; cursor: pointer; font-size: 13px; font-weight: 700; letter-spacing: .4px; }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 22px; border: 1px solid transparent; border-radius: 2px; cursor: pointer; font-size: 13px; font-weight: 700; letter-spacing: .4px; white-space: nowrap; position: relative; overflow: hidden; isolation: isolate; transition: transform .25s cubic-bezier(.32,.72,0,1), box-shadow .25s, background .25s, border-color .25s, color .25s; -webkit-tap-highlight-color: transparent; }
+.button:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(81,21,38,.18); }
+.button:active { transform: translateY(0) scale(.96); box-shadow: 0 3px 8px rgba(81,21,38,.15); transition-duration: .1s; }
+.button::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%); transform: translateX(-120%); transition: transform .6s ease; pointer-events: none; }
+.button:hover::after { transform: translateX(120%); }
 .button-primary { color: #fff; background: var(--burgundy); }
 .button-primary:hover { background: var(--burgundy-dark); }
 .button-ghost { border-color: rgba(125,38,56,.25); background: rgba(255,255,255,.4); }
+.button-ghost:hover { border-color: var(--burgundy); color: var(--burgundy); background: #fff; }
+@media (prefers-reduced-motion: reduce) { .button, .button::after { transition: none; } .button:hover, .button:active { transform: none; } }
 .button-danger { color: #fff; background: #a72f3d; }
 .hero-art { position: relative; min-height: 520px; }
 .hero-ring { position: absolute; inset: 3% 4% 2% 10%; border: 1px solid rgba(125,38,56,.25); border-radius: 50%; background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.6), rgba(229,180,177,.15) 60%, transparent 61%); box-shadow: inset 0 0 80px rgba(125,38,56,.08); }
@@ -330,7 +336,8 @@ button, input, select, textarea { font: inherit; }
   .login-card { padding: 30px 22px; }
   .login-card h1 { font-size: 36px; }
   .admin-heading-actions { width: 100%; flex-wrap: wrap; }
-  .admin-heading-actions > a { flex: 1; }
+  .admin-heading-actions > a, .admin-heading-actions > form { flex: 1; }
+  .admin-heading-actions > form .button { width: 100%; }
   .category-panel { padding: 18px 16px; }
   .category-form .button { width: 100%; }
   .delete-card, .confirmation-card { padding: 32px 22px; }
