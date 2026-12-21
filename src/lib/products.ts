@@ -23,7 +23,7 @@ export type Product = {
 
 export type ProductInput = Omit<Product, "id" | "isActive">;
 
-const DEFAULT_CATEGORIES: Category[] = ["Chains", "Kamalan", "Bangles"];
+const DEFAULT_CATEGORIES: Category[] = ["Chains", "Earrings", "Bangles"];
 const CATEGORIES_FOLDER = "data/categories/";
 export const MAX_CATEGORY_LENGTH = 30;
 
@@ -42,10 +42,10 @@ const initialProducts: Product[] = [
   },
   {
     id: 2,
-    name: "Pearl Crown Kamalan",
-    category: "Kamalan",
+    name: "Pearl Crown Earrings",
+    category: "Earrings",
     description:
-      "A royal pearl Kamalan with a soft blush finish and delicate handcrafted detail.",
+      "A regal pearl earring set with a soft blush finish and delicate handcrafted detail.",
     price: 1899,
     imageUrl:
       "https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&fit=crop&w=900&q=85",
@@ -78,10 +78,10 @@ const initialProducts: Product[] = [
   },
   {
     id: 5,
-    name: "Ruby Heart Kamalan",
-    category: "Kamalan",
+    name: "Ruby Heart Earrings",
+    category: "Earrings",
     description:
-      "A romantic heart-shaped Kamalan with ruby accents and fine pearl detailing.",
+      "A romantic pair of heart-shaped earrings with ruby accents and fine pearl detailing.",
     price: 1599,
     imageUrl:
       "https://images.unsplash.com/photo-1599459183200-59c7687f70b4?auto=format&fit=crop&w=900&q=85",
@@ -114,8 +114,17 @@ const NOT_CONNECTED =
 async function loadProducts(): Promise<Product[]> {
   if (!hasStorage()) return initialProducts;
   const saved = await readLatest(PRODUCTS_FOLDER);
-  return saved ? (JSON.parse(saved) as Product[]) : initialProducts;
+  if (!saved) return initialProducts;
+  return (JSON.parse(saved) as Product[]).map((product) =>
+    product.category === LEGACY_EARRINGS
+      ? { ...product, category: "Earrings", name: product.name.replace(/\bKamalan\b/g, "Earrings"), description: product.description.replace(/\bKamalan\b/g, "earrings") }
+      : product,
+  );
 }
+
+// "Kamalan" was the original name of the Earrings category; data saved
+// before the rename is read as Earrings.
+const LEGACY_EARRINGS = "Kamalan";
 
 // Cached copy for pages; saving products refreshes it through PRODUCTS_TAG.
 async function readAllProducts(): Promise<Product[]> {
@@ -142,7 +151,8 @@ export async function uploadProductImage(file: File): Promise<string> {
 async function loadCategories(): Promise<Category[]> {
   if (!hasStorage()) return DEFAULT_CATEGORIES;
   const saved = await readLatest(CATEGORIES_FOLDER);
-  return saved ? (JSON.parse(saved) as Category[]) : DEFAULT_CATEGORIES;
+  if (!saved) return DEFAULT_CATEGORIES;
+  return (JSON.parse(saved) as Category[]).map((name) => (name === LEGACY_EARRINGS ? "Earrings" : name));
 }
 
 export async function getCategories(): Promise<Category[]> {

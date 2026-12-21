@@ -1,6 +1,6 @@
 # Crown of Grace
 
-A Next.js TypeScript online jewelry storefront for chains, Kamalan and bangles.
+A Next.js TypeScript online jewelry storefront for chains, Earrings and bangles.
 
 ## Features
 

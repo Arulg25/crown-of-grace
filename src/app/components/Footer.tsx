@@ -11,7 +11,7 @@ export default function Footer() {
       <div>
         <strong>Shop</strong>
         <Link href="/catalog?category=Chains">Chains</Link>
-        <Link href="/catalog?category=Kamalan">Kamalan</Link>
+        <Link href="/catalog?category=Earrings">Earrings</Link>
         <Link href="/catalog?category=Bangles">Bangles</Link>
       </div>
       <div>

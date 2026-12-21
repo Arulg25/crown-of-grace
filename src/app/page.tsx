@@ -14,8 +14,8 @@ export default async function Home() {
             Wear your <em>grace.</em>
           </h1>
           <p>
-            Discover trending chains, graceful Kamalan pieces and elegant
-            bangles designed for every beautiful moment.
+            Discover exquisite chains, statement earrings and refined
+            bangles, crafted for every cherished moment.
           </p>
           <div className="hero-actions">
             <Link className="button button-primary" href="/catalog">
@@ -45,8 +45,8 @@ export default async function Home() {
         <Link href="/catalog?category=Chains">
           <span>01</span><strong>Chains</strong><small>Timeless shine</small>
         </Link>
-        <Link href="/catalog?category=Kamalan">
-          <span>02</span><strong>Kamalan</strong><small>Royal detail</small>
+        <Link href="/catalog?category=Earrings">
+          <span>02</span><strong>Earrings</strong><small>Royal detail</small>
         </Link>
         <Link href="/catalog?category=Bangles">
           <span>03</span><strong>Bangles</strong><small>Everyday sparkle</small>
@@ -76,9 +76,9 @@ export default async function Home() {
           you will remember.
         </h2>
         <div className="promise-grid">
-          <div><strong>✦</strong><h3>Curated style</h3><p>Trending pieces selected for elegance and charm.</p></div>
-          <div><strong>♕</strong><h3>Graceful finish</h3><p>Beautiful details made to shine in every light.</p></div>
-          <div><strong>♡</strong><h3>Made to gift</h3><p>Thoughtful accessories for you or someone special.</p></div>
+          <div><strong>✦</strong><h3>Curated with care</h3><p>Every piece is hand-selected for its elegance and charm.</p></div>
+          <div><strong>♕</strong><h3>An exquisite finish</h3><p>Fine detailing that catches the light from every angle.</p></div>
+          <div><strong>♡</strong><h3>Made to be gifted</h3><p>Thoughtful treasures for yourself or someone dear.</p></div>
         </div>
       </section>
     </>

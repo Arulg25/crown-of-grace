@@ -9,7 +9,7 @@ const LINKS = [
   { href: "/", label: "Home" },
   { href: "/catalog", label: "Shop All" },
   { href: "/catalog?category=Chains", label: "Chains" },
-  { href: "/catalog?category=Kamalan", label: "Kamalan" },
+  { href: "/catalog?category=Earrings", label: "Earrings" },
   { href: "/catalog?category=Bangles", label: "Bangles" },
 ];
 
