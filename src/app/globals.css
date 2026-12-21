@@ -617,7 +617,7 @@ h1, h2, h3, .brand-name { letter-spacing: -.01em; }
 /* Product page back button */
 .pdp-topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: 26px; }
 .pdp-topbar .pdp-breadcrumb { margin: 0; }
-.pdp-back { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px 9px 12px; border: 1px solid rgba(47,128,201,.2); border-radius: 999px; color: var(--burgundy-dark); background: #fff; font-size: 13px; font-weight: 800; box-shadow: 0 6px 16px -10px rgba(23,64,107,.4); transition: transform .25s, border-color .25s, box-shadow .25s; }
+.pdp-back { display: inline-grid; place-items: center; flex: none; width: 42px; height: 42px; padding: 0; border: 1px solid rgba(47,128,201,.2); border-radius: 999px; color: var(--burgundy-dark); background: #fff; font-size: 13px; font-weight: 800; box-shadow: 0 6px 16px -10px rgba(23,64,107,.4); transition: transform .25s, border-color .25s, box-shadow .25s; }
 .pdp-back svg { color: var(--burgundy); transition: transform .25s; }
 .pdp-back:hover { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(90,174,240,.18), 0 8px 18px -10px rgba(23,64,107,.45); }
 .pdp-back:hover svg { transform: translateX(-3px); }

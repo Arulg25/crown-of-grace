@@ -32,11 +32,10 @@ export default async function ProductDetails({ params }: { params: Promise<{ id:
     <>
       <section className="pdp">
         <div className="pdp-topbar">
-        <Link className="pdp-back" href={categoryHref}>
+        <Link className="pdp-back" href={categoryHref} aria-label={`Back to ${product.category}`} title={`Back to ${product.category}`}>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M19 12H5" /><path d="m12 19-7-7 7-7" />
           </svg>
-          Back
         </Link>
         <nav className="breadcrumb pdp-breadcrumb" aria-label="Breadcrumb">
           <Link href="/">Home</Link><span aria-hidden="true">/</span>
